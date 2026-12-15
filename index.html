@@ -40,6 +40,20 @@ h3{color:var(--gold2);font-size:17px;margin:14px 0 8px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tile{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;text-align:center;color:var(--ink);font-weight:700;font-size:15px}
 .tile .ic{display:block;font-size:27px;margin-bottom:6px}
+.tile .en2{display:block;font-size:11px;color:var(--mut);font-weight:600;margin-top:3px;letter-spacing:.4px}
+.tile.locked{opacity:.45}
+.menu3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.menu3 .tile{padding:14px 6px;font-size:13.5px;line-height:1.3}
+@media(max-width:420px){.menu3{grid-template-columns:repeat(3,1fr)}}
+body[data-theme="green"]{--navy:#06281c;--navy2:#0b3d2a;--gold:#c9a227;--gold2:#e3c565}
+body[data-theme="blue"]{--navy:#071a33;--navy2:#0d2f5c;--gold:#38bdf8;--gold2:#7dd3fc;--line:rgba(56,189,248,.4)}
+body[data-theme="maroon"]{--navy:#2a0a12;--navy2:#451222;--gold:#d4af37;--gold2:#f0d27a}
+body[data-theme="light"]{--navy:#eef2f7;--navy2:#ffffff;--ink:#14243d;--mut:#51617a;--card:rgba(11,31,58,.06);--gold:#a8841a;--gold2:#8a6d12;--line:rgba(168,132,26,.45)}
+body[data-theme="light"] input,body[data-theme="light"] select,body[data-theme="light"] textarea{background:#fff;color:#14243d}
+body[data-theme="light"] .topbar{background:rgba(255,255,255,.96)}
+body[data-theme="light"] .bottomnav{background:rgba(255,255,255,.97)}
+.themeBtn{width:100%;text-align:left;margin:6px 0}
+pre.json{white-space:pre-wrap;word-break:break-all;font-size:12px;color:var(--mut);max-height:220px;overflow:auto}
 .stat{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:15px;text-align:center}
 .stat .v{font-size:23px;font-weight:800;color:var(--gold2)}
 .stat .k{font-size:13px;color:var(--mut);margin-top:3px}
@@ -147,19 +161,8 @@ canvas#idCanvas{width:100%;border-radius:16px;border:1.5px solid var(--line)}
       <div class="grid" id="homeStats"></div>
       <h3>ফেডারেশনের টাকার হিসাব</h3>
       <div class="grid" id="homeFinance"></div>
-      <h3>সব সেবা</h3>
-      <div class="grid">
-        <button class="tile" onclick="go('members')"><span class="ic">👥</span>সদস্যগণ</button>
-        <button class="tile" onclick="go('finance')"><span class="ic">💰</span>আয়-ব্যয় হিসাব</button>
-        <button class="tile" onclick="go('chat')"><span class="ic">💬</span>চ্যাট</button>
-        <button class="tile" onclick="go('idcard')"><span class="ic">🪪</span>আমার আইডি কার্ড</button>
-        <button class="tile" onclick="go('contract')"><span class="ic">📜</span>আমার চুক্তিপত্র</button>
-        <button class="tile" onclick="go('notices')"><span class="ic">📢</span>নোটিশ</button>
-        <button class="tile" onclick="go('events')"><span class="ic">🎉</span>অনুষ্ঠান</button>
-        <button class="tile" onclick="go('meetings')"><span class="ic">🤝</span>মিটিং</button>
-        <button class="tile" onclick="go('gallery')"><span class="ic">🖼️</span>গ্যালারি</button>
-        <button class="tile" onclick="go('bank')"><span class="ic">🏦</span>ব্যাংক তথ্য</button>
-      </div>
+      <h3>সব মেনু / All Menu</h3>
+      <div class="menu3" id="homeMenu"></div>
       <div id="homeNotices"></div>
     </section>
 
@@ -216,6 +219,19 @@ canvas#idCanvas{width:100%;border-radius:16px;border:1.5px solid var(--line)}
     <section id="v-gallery" class="view"><h2>🖼️ গ্যালারি</h2><div id="galleryAdmin"></div><div id="galleryList"></div></section>
     <section id="v-bank" class="view"><h2>🏦 ব্যাংক তথ্য</h2><div class="card" id="bankBox"><p class="mut">লোড হচ্ছে…</p></div><div id="bankAdmin"></div></section>
 
+    <section id="v-addmember" class="view"><h2>➕ নতুন সদস্য / Add New Members</h2><div id="addMemberBox"></div></section>
+    <section id="v-settings" class="view"><h2>⚙️ সেটিংস / Settings</h2><div id="settingsBox"><p class="mut">লোড হচ্ছে…</p></div></section>
+    <section id="v-domain" class="view"><h2>🌐 ডোমেইন তথ্য / Domain Info</h2><div class="card" id="domainBox"></div></section>
+    <section id="v-themes" class="view"><h2>🎨 অ্যাপ থিম / App Themes</h2><div class="card" id="themeBox"></div></section>
+    <section id="v-export" class="view"><h2>📤 Export JSON</h2><div class="card" id="exportBox"></div></section>
+    <section id="v-import" class="view"><h2>📥 Import JSON</h2><div class="card" id="importBox"></div></section>
+    <section id="v-backup" class="view"><h2>💾 Backup + Gmail</h2><div class="card" id="backupBox"></div></section>
+    <section id="v-notify" class="view"><h2>🔔 Auto Notification</h2><div id="notifyBox"><p class="mut">লোড হচ্ছে…</p></div></section>
+    <section id="v-support" class="view"><h2>🆘 সাপোর্ট / Support</h2><div id="supportBox"></div></section>
+    <section id="v-reports" class="view"><h2>📊 রিপোর্ট / Reports</h2><div id="reportBox"></div></section>
+    <section id="v-password" class="view"><h2>🔑 পাসওয়ার্ড বদলান / Password Change</h2><div class="card"><form id="passForm2"><label>নতুন পাসওয়ার্ড / New Password</label><input id="newPass2" type="password" minlength="6" required><button class="btn ghost">পাসওয়ার্ড বদলান</button></form></div></section>
+    <section id="v-about" class="view"><h2>ℹ️ অ্যাপ সম্পর্কে / App About</h2><div class="card center"><img class="logo" src="" data-logo="1" alt="JPF logo"><h3>ঝামক প্রবাসী ফেডারেশন</h3><div class="en">Jhamok Probashi Federation</div><p class="mut" style="margin:12px 0">ঐক্যই আমাদের শক্তি — প্রবাসীদের পাশে, সবসময় একসাথে।<br>সদস্য ID: JPF1001 – JPF1111<br>Website: federationjpf.github.io/jpf</p></div></section>
+
     <section id="v-profile" class="view">
       <h2>👤 আমার প্রোফাইল</h2>
       <div class="card" id="profileBox"></div>
@@ -245,7 +261,6 @@ canvas#idCanvas{width:100%;border-radius:16px;border:1.5px solid var(--line)}
   <nav class="bottomnav">
     <button data-nav="home" class="on" onclick="go('home')"><span class="ic">🏠</span>হোম</button>
     <button data-nav="members" onclick="go('members')"><span class="ic">👥</span>সদস্যগণ</button>
-    <button data-nav="finance" onclick="go('finance')"><span class="ic">💰</span>আয়-ব্যয়</button>
     <button data-nav="chat" onclick="go('chat')"><span class="ic">💬</span>চ্যাট</button>
     <button data-nav="profile" onclick="go('profile')"><span class="ic">👤</span>প্রোফাইল</button>
   </nav>
@@ -320,7 +335,7 @@ function dueOf(profile,pays){const fee=Number(profile.monthly_fee||0);if(!fee)re
   return Math.max(0,fee*monthsSince(profile.join_date)-paid);}
 function totalDue(){if(isAdmin())return allProfiles.filter(p=>p.status==="ACTIVE").reduce((s,p)=>s+dueOf(p,payments),0);return dueOf(me,payments);}
 function stat(v,k){return '<div class="stat"><div class="v">'+v+'</div><div class="k">'+k+"</div></div>";}
-function renderHome(){
+function renderHome(){renderHomeMenu();
   const active=directory.filter(m=>m.status==="ACTIVE").length;
   const pres=directory.find(m=>m.position==="সভাপতি"&&m.status==="ACTIVE");
   $("homeStats").innerHTML=stat(active+" / ১১১","মোট সদস্য")+stat(pres?esc(pres.full_name):"—","সভাপতি"+(pres?" ("+esc(pres.member_code)+")":""));
@@ -347,6 +362,16 @@ function go(v){
   if(v==="gallery")loadGallery();
   if(v==="bank")loadBank();
   if(v==="profile")renderProfile();
+  if(v==="addmember")renderAddMember();
+  if(v==="settings")loadSettings();
+  if(v==="domain")renderDomain();
+  if(v==="themes")renderThemes();
+  if(v==="export")renderExport();
+  if(v==="import")renderImport();
+  if(v==="backup")renderBackup();
+  if(v==="notify")loadNotify();
+  if(v==="support")loadSupport();
+  if(v==="reports")renderReports();
 }
 
 /* ---------- Members ---------- */
@@ -699,12 +724,213 @@ async function renderContract(){$("contractPreview").innerHTML='<p class="mut">�
 async function printContract(){$("printArea").innerHTML=await contractHtml(true);window.print();}
 
 document.querySelectorAll("[data-logo]").forEach(i=>i.src=LOGO_URI);
+
+/* ---------- Home full menu (আগের সিস্টেমের মতো) ---------- */
+const MENU=[
+ ["members","👥","সদস্যগণ","Members",0],
+ ["addmember","➕","নতুন সদস্য","Add New Members",1],
+ ["idcard","🪪","আমার আইডি কার্ড","My ID Card - VIP",0],
+ ["contract","📜","আমার চুক্তিপত্র","My Contract",0],
+ ["finance","💰","পেমেন্ট","Payment",0],
+ ["profile","👤","প্রোফাইল","Profile",0],
+ ["settings","⚙️","সেটিংস","Settings",0],
+ ["bank","🏦","ব্যাংক তথ্য","Bank Info",0],
+ ["chat","💬","অ্যাপ চ্যাট","App Chat",0],
+ ["domain","🌐","ডোমেইন তথ্য","Domain Info",0],
+ ["themes","🎨","অ্যাপ থিম","App Themes",0],
+ ["export","📤","Export JSON","Export JSON",1],
+ ["import","📥","Import JSON","Import JSON",1],
+ ["backup","💾","Backup + Gmail","Backup + Gmail Auto",1],
+ ["notify","🔔","Auto Notification","Auto Notification",1],
+ ["meetings","📹","মিটিং লাইভ","Meeting Live + Schedule",0],
+ ["gallery","🖼️","গ্যালারি","Gallery",0],
+ ["events","🎉","অনুষ্ঠান","Events",0],
+ ["notices","📢","নোটিশ","Notices",0],
+ ["support","🆘","সাপোর্ট","Support",0],
+ ["reports","📊","রিপোর্ট","Reports",0],
+ ["password","🔑","পাসওয়ার্ড বদলান","Password Change",0],
+ ["about","ℹ️","অ্যাপ সম্পর্কে","App About",0],
+ ["logout","🚪","লগআউট","Logout",0]
+];
+function renderHomeMenu(){
+  const box=$("homeMenu");if(!box||!me)return;
+  box.innerHTML=MENU.filter(m=>!m[4]||isAdmin()).map(m=>
+    '<button class="tile" onclick="'+(m[0]==="logout"?"logout()":"go('"+m[0]+"')")+'"><span class="ic">'+m[1]+"</span>"+m[2]+'<span class="en2">'+m[3]+"</span></button>").join("");
+}
+function adminOnlyMsg(){return '<p class="mut">এই অংশ শুধু Admin-এর জন্য। সদস্যদের জন্য বন্ধ।</p>';}
+function downloadFile(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);}
+function exportData(){
+  const base={exported_at:new Date().toISOString(),federation:"Jhamok Probashi Federation",me:{member_code:me.member_code,full_name:me.full_name,position:me.position,role:me.role},
+    directory:directory,finance_summary:finance,my_payments:payments.filter(p=>p.member_id===me.id)};
+  if(isAdmin()){base.profiles=allProfiles;base.payments=payments;base.expenses=expenses;}
+  return base;
+}
+
+/* ---------- Add member / approvals ---------- */
+function renderAddMember(){
+  if(!isAdmin()){$("addMemberBox").innerHTML='<div class="card">'+adminOnlyMsg()+'</div>';return;}
+  const pend=allProfiles.filter(p=>p.status==="PENDING");
+  const link=location.origin+location.pathname;
+  $("addMemberBox").innerHTML='<div class="card"><h3>নতুন সদস্য কীভাবে যোগ হবেন</h3>'+
+   '<p class="mut">নতুন সদস্য নিজের ফোন থেকে website খুলে <b>নতুন সদস্য / Sign Up</b> করে আবেদন করবেন। তারপর Admin এখান থেকে অনুমোদন দেবেন, পদবি বসাবেন (সংশোধন button)। ID অটোমেটিক JPF1001–JPF1111-এর মধ্যে হবে।</p>'+
+   '<label>সদস্যদের দেওয়ার link</label><input id="signupLink" readonly value="'+esc(link)+'">'+
+   '<button class="btn small" onclick="copySignupLink()">Link কপি করুন</button></div>'+
+   '<div class="card"><h3>⏳ অনুমোদনের অপেক্ষায় ('+pend.length+')</h3>'+
+   (pend.length?pend.map(p=>'<div class="row">'+avatarHtml(p)+'<div style="flex:1"><b>'+esc(p.full_name)+'</b><div class="mut" style="font-size:13px">'+esc(p.member_code)+" • "+esc(p.email||"")+" • "+esc(p.mobile||"")+" • "+esc(p.country||"")+" "+esc(p.city||"")+'</div></div>'+
+     '<button class="btn small" onclick="activateMember(\''+p.id+'\')">অনুমোদন</button>'+
+     '<button class="btn small ghost" onclick="editMember(\''+p.id+'\')">সংশোধন</button></div>').join(""):'<p class="mut">কেউ অপেক্ষায় নেই।</p>')+"</div>";
+}
+async function copySignupLink(){try{await navigator.clipboard.writeText($("signupLink").value);showOk("appOk","Link কপি হয়েছে ✅");}catch(e){$("signupLink").select();document.execCommand("copy");showOk("appOk","Link কপি হয়েছে ✅");}}
+
+/* ---------- Settings / Themes ---------- */
+let appSettings=null;
+async function loadSettings(){
+  const{data}=await sb.from("app_settings").select("*").eq("id",1).single();appSettings=data||{};
+  const lang=localStorage.getItem("jpf_lang")||appSettings.language||"bn";
+  if(!isAdmin()){$("settingsBox").innerHTML='<div class="card"><h3>আমার সেটিংস</h3><label>ভাষা / Language</label><select id="setLang"><option value="bn" '+(lang==="bn"?"selected":"")+'>বাংলা</option><option value="en" '+(lang==="en"?"selected":"")+'>English</option></select><button class="btn" onclick="saveMySettings()">সেভ করুন</button><p class="mut" style="margin-top:10px;font-size:13px">ফেডারেশনের মূল সেটিংস শুধু Admin বদলাতে পারেন। থিম বদলাতে App Themes মেনুতে যান।</p></div>';return;}
+  $("settingsBox").innerHTML='<div class="card"><h3>ফেডারেশন সেটিংস (Admin)</h3><form id="settingsForm">'+
+   '<label>ভাষা / Language</label><select id="setLang"><option value="bn" '+(appSettings.language==="bn"?"selected":"")+'>বাংলা</option><option value="en" '+(appSettings.language==="en"?"selected":"")+'>English</option></select>'+
+   '<label>দেশ / Country</label><input id="setCountry" value="'+esc(appSettings.country||"")+'">'+
+   '<label>মুদ্রা / Currency</label><input id="setCurrency" value="'+esc(appSettings.currency||"AED")+'">'+
+   '<label>ডিফল্ট মাসিক চাঁদা</label><input id="setFee" type="number" step="any" value="'+esc(appSettings.monthly_fee_default||0)+'">'+
+   '<label>Backup Gmail</label><input id="setGmail" type="email" value="'+esc(appSettings.backup_gmail||"")+'">'+
+   '<label>থিম / Theme</label><select id="setTheme">'+["gold","green","blue","maroon","light"].map(t=>'<option '+(appSettings.theme===t?"selected":"")+">"+t+"</option>").join("")+"</select>"+
+   '<button class="btn" style="width:100%">সেভ করুন</button></form></div>';
+  $("settingsForm").addEventListener("submit",async e=>{e.preventDefault();
+    const upd={language:$("setLang").value,country:$("setCountry").value.trim(),currency:$("setCurrency").value.trim(),monthly_fee_default:Number($("setFee").value||0),backup_gmail:$("setGmail").value.trim(),theme:$("setTheme").value,updated_at:new Date().toISOString()};
+    const{error}=await sb.from("app_settings").update(upd).eq("id",1);
+    if(error)showErr("appErr",bnErr(error));else{appSettings=Object.assign({},appSettings,upd);applyTheme(upd.theme);localStorage.setItem("jpf_lang",upd.language);showOk("appOk","সেটিংস সেভ হয়েছে ✅");}});
+}
+function saveMySettings(){localStorage.setItem("jpf_lang",$("setLang").value);showOk("appOk","সেটিংস সেভ হয়েছে ✅");}
+function applyTheme(t){document.body.dataset.theme=t||"gold";localStorage.setItem("jpf_theme",t||"gold");}
+function renderThemes(){
+  const cur=localStorage.getItem("jpf_theme")||"gold";
+  const themes=[["gold","🟡 নেভি + গোল্ড (আসল)","Navy + Gold"],["green","🟢 সবুজ + গোল্ড","Green + Gold"],["blue","🔵 নীল","Blue"],["maroon","🟤 মেরুন + গোল্ড","Maroon + Gold"],["light","⚪ হালকা / Light","Light"]];
+  $("themeBox").innerHTML=themes.map(t=>'<button class="btn ghost themeBtn" onclick="pickTheme(\''+t[0]+'\')">'+t[1]+(cur===t[0]?" ✅":"")+'<span class="mut"> — '+t[2]+"</span></button>").join("")+
+   '<p class="mut" style="font-size:13px;margin-top:8px">থিম আপনার ফোনে সেভ থাকবে।'+(isAdmin()?" Admin হিসেবে বাছাই করলে ফেডারেশন সেটিংসেও সেভ হবে।":"")+"</p>";
+}
+async function pickTheme(t){applyTheme(t);renderThemes();showOk("appOk","থিম বদলেছে ✅");
+  if(isAdmin())await sb.from("app_settings").update({theme:t,updated_at:new Date().toISOString()}).eq("id",1);}
+
+/* ---------- Domain ---------- */
+function renderDomain(){
+  $("domainBox").innerHTML='<p><b>Website:</b> <a href="https://federationjpf.github.io/jpf/" target="_blank" style="color:var(--gold2)">federationjpf.github.io/jpf</a></p>'+
+  '<p style="margin-top:8px"><b>Verify page:</b> federationjpf.github.io/jpf/verify.html</p>'+
+  '<p class="mut" style="margin-top:10px">Hosting: GitHub Pages (ফ্রি) • Database: Supabase (ফ্রি)<br>আইডি কার্ডের QR এই ঠিকানার verify page-এই যাবে।</p>';
+}
+
+/* ---------- Export / Import / Backup ---------- */
+function renderExport(){
+  if(!isAdmin()){$("exportBox").innerHTML=adminOnlyMsg();return;}
+  $("exportBox").innerHTML='<p class="mut">সদস্য, পেমেন্ট, খরচসহ সব data JSON file হিসেবে ডাউনলোড করুন।</p><br><button class="btn" onclick="doExport()">⬇️ Export JSON ডাউনলোড</button>';
+}
+function doExport(){downloadFile("jpf-export-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(exportData(),null,2));showOk("appOk","Export ডাউনলোড হয়েছে ✅");}
+function renderImport(){
+  if(!isAdmin()){$("importBox").innerHTML=adminOnlyMsg();return;}
+  $("importBox").innerHTML='<p class="mut">আগের Export JSON file বেছে নিন। সদস্যদের তথ্য <b>member_code (JPFxxxx)</b> মিলিয়ে সংশোধন (update) হবে। নতুন login account তৈরি হবে না — নতুন সদস্যকে Sign Up করতে হবে।</p><br>'+
+   '<input id="importFile" type="file" accept=".json,application/json"><button class="btn" onclick="doImport()">📥 Import করুন</button><div id="importMsg" style="margin-top:10px"></div>';
+}
+async function doImport(){
+  const f=$("importFile").files[0];if(!f){$("importMsg").innerHTML='<p class="mut">আগে JSON file বেছে নিন।</p>';return;}
+  try{
+    const data=JSON.parse(await f.text());
+    const rows=data.profiles||data.members||[];
+    if(!rows.length){$("importMsg").innerHTML='<p class="mut">এই file-এ সদস্যের তথ্য (profiles) পাওয়া যায়নি।</p>';return;}
+    let ok=0,skip=0;
+    for(const r of rows){
+      const code=r.member_code;if(!code||!/^JPF10[0-9][0-9]$|^JPF110[0-9]$|^JPF111[01]$/.test(code)){skip++;continue;}
+      const target=allProfiles.find(p=>p.member_code===code);if(!target){skip++;continue;}
+      const upd={};
+      ["full_name","mobile","country","city","nid_passport","photo_url"].forEach(k=>{if(r[k]!=null)upd[k]=r[k];});
+      if(POSITIONS.includes(r.position))upd.position=r.position;
+      if(r.monthly_fee!=null)upd.monthly_fee=Number(r.monthly_fee)||0;
+      if(["ACTIVE","PENDING"].includes(r.status))upd.status=r.status;
+      if(!Object.keys(upd).length){skip++;continue;}
+      const{error}=await sb.from("profiles").update(upd).eq("id",target.id);
+      if(error)skip++;else ok++;
+    }
+    $("importMsg").innerHTML='<p>✅ Import শেষ: '+ok+" জন সদস্যের তথ্য update হয়েছে, "+skip+" টি বাদ গেছে (মিল পাওয়া যায়নি)।</p>";
+    await loadAll();
+  }catch(e){$("importMsg").innerHTML='<p class="mut">File পড়া যায়নি। ঠিক JSON file কিনা দেখুন।</p>';}
+}
+function renderBackup(){
+  if(!isAdmin()){$("backupBox").innerHTML=adminOnlyMsg();return;}
+  const gmail=(appSettings&&appSettings.backup_gmail)||"";
+  $("backupBox").innerHTML='<p class="mut">প্রথমে backup file ডাউনলোড করুন, তারপর Gmail খুলে file টা attach করে পাঠান। (Gmail নিজে থেকে attach করতে পারে না, হাতে attach করতে হবে।)</p><br>'+
+   '<button class="btn" onclick="doExport()">⬇️ Backup ডাউনলোড</button> '+
+   '<button class="btn ghost" onclick="backupGmail()">✉️ Gmail খুলুন</button>'+
+   '<p class="mut" style="font-size:13px;margin-top:10px">Backup Gmail ঠিকানা Settings থেকে বসানো যায়।'+(gmail?" এখন: "+esc(gmail):" এখনো বসানো হয়নি।")+"</p>";
+}
+async function backupGmail(){
+  if(!appSettings){const{data}=await sb.from("app_settings").select("*").eq("id",1).single();appSettings=data||{};}
+  const to=encodeURIComponent(appSettings.backup_gmail||"");
+  const su=encodeURIComponent("JPF Backup "+new Date().toISOString().slice(0,10));
+  const body=encodeURIComponent("ঝামক প্রবাসী ফেডারেশন backup file attach করা হলো।");
+  window.open("https://mail.google.com/mail/?view=cm&fs=1&to="+to+"&su="+su+"&body="+body,"_blank");
+}
+
+/* ---------- Auto Notification ---------- */
+async function loadNotify(){
+  if(!isAdmin()){$("notifyBox").innerHTML='<div class="card">'+adminOnlyMsg()+'</div>';return;}
+  const{data,error}=await sb.from("notification_templates").select("*").order("day_number");
+  const rows=data||[];
+  const due=allProfiles.filter(p=>p.status==="ACTIVE"&&dueOf(p,payments)>0);
+  $("notifyBox").innerHTML='<div class="card"><h3>বকেয়া সদস্য ('+due.length+')</h3>'+
+   (due.length?due.map(p=>'<div class="row"><div style="flex:1"><b>'+esc(p.full_name)+'</b><div class="mut" style="font-size:13px">'+esc(p.member_code)+" • বকেয়া "+money(dueOf(p,payments))+" • "+esc(p.mobile||"মোবাইল নেই")+'</div></div></div>').join(""):'<p class="mut">কারো বকেয়া নেই। 🎉</p>')+
+   '<p class="mut" style="font-size:13px;margin-top:8px">SMS/WhatsApp নিজে থেকে পাঠানোর ব্যবস্থা ফ্রি-তে নেই — নিচের লেখা কপি করে হাতে পাঠাতে হবে।</p></div>'+
+   '<div class="card"><h3>Reminder লেখা (Templates)</h3><div id="tplList">'+
+   (rows.length?rows.map(t=>'<div class="row"><div style="flex:1"><b>দিন '+t.day_number+" — "+esc(t.title||"")+'</b><div class="mut" style="font-size:13px">'+esc(t.body)+'</div></div><button class="btn small danger" onclick="deleteTpl(\''+t.id+'\')">মুছুন</button></div>').join(""):'<p class="mut">কোনো template নেই।</p>')+
+   '</div><form id="tplForm"><label>দিন (১–৭)</label><input id="tplDay" type="number" min="1" max="7" required><label>শিরোনাম</label><input id="tplTitle"><label>লেখা</label><textarea id="tplBody" required></textarea><button class="btn">Template যোগ করুন</button></form></div>';
+  $("tplForm").addEventListener("submit",async e=>{e.preventDefault();
+    const{error}=await sb.from("notification_templates").insert({day_number:Number($("tplDay").value),title:$("tplTitle").value.trim(),body:$("tplBody").value.trim()});
+    if(error)showErr("appErr",bnErr(error));else{showOk("appOk","Template সেভ হয়েছে ✅");loadNotify();}});
+}
+async function deleteTpl(id){const{error}=await sb.from("notification_templates").delete().eq("id",id);if(error)showErr("appErr",bnErr(error));else loadNotify();}
+
+/* ---------- Support ---------- */
+async function loadSupport(){
+  const{data}=await sb.from("support_messages").select("*").order("created_at",{ascending:false});
+  const rows=data||[];
+  $("supportBox").innerHTML='<div class="card"><h3>Admin-কে message পাঠান</h3><form id="supportForm"><label>বিষয় / Subject</label><input id="supSubject"><label>লেখা / Message *</label><textarea id="supBody" required></textarea><button class="btn">পাঠান</button></form></div>'+
+   '<div class="card"><h3>'+(isAdmin()?"সব support message":"আমার message")+" ("+rows.length+')</h3>'+
+   (rows.length?rows.map(m=>'<div class="row"><div style="flex:1"><b>'+esc(m.subject||"(বিষয় নেই)")+'</b> <span class="badge '+(m.status==="OPEN"?"b-pending":"b-active")+'">'+esc(m.status)+'</span><div class="mut" style="font-size:13px">'+(isAdmin()?esc(nameOf(m.sender_id))+" • ":"")+fmtDate(m.created_at)+"</div><div>"+esc(m.body)+"</div></div>"+
+     (isAdmin()&&m.status==="OPEN"?'<button class="btn small" onclick="closeSupport(\''+m.id+'\')">সমাধান হয়েছে</button>':"")+"</div>").join(""):'<p class="mut">কোনো message নেই।</p>')+"</div>";
+  $("supportForm").addEventListener("submit",async e=>{e.preventDefault();
+    const{error}=await sb.from("support_messages").insert({sender_id:me.id,subject:$("supSubject").value.trim(),body:$("supBody").value.trim()});
+    if(error)showErr("appErr",bnErr(error));else{showOk("appOk","Message পাঠানো হয়েছে ✅");loadSupport();}});
+}
+async function closeSupport(id){const{error}=await sb.from("support_messages").update({status:"CLOSED"}).eq("id",id);if(error)showErr("appErr",bnErr(error));else loadSupport();}
+
+/* ---------- Reports ---------- */
+function renderReports(){
+  if(!isAdmin()){
+    const mine=payments.filter(p=>p.member_id===me.id);
+    $("reportBox").innerHTML='<div class="grid">'+stat(money(finance?finance.balance:0),"ফেডারেশনের মোট টাকা")+stat(money(dueOf(me,payments)),"আমার বকেয়া")+stat(money(mine.reduce((s,p)=>s+Number(p.amount||0),0)),"আমার মোট জমা")+stat(mine.length,"আমার পেমেন্ট সংখ্যা")+"</div>";
+    return;
+  }
+  const active=allProfiles.filter(p=>p.status==="ACTIVE"),pend=allProfiles.filter(p=>p.status==="PENDING");
+  const byPos=POSITIONS.map(pos=>'<tr><td>'+pos+"</td><td>"+active.filter(p=>p.position===pos).length+"</td></tr>").join("");
+  const dueRows=active.filter(p=>dueOf(p,payments)>0).sort((a,b)=>dueOf(b,payments)-dueOf(a,payments))
+    .map(p=>'<tr><td>'+esc(p.full_name)+" ("+esc(p.member_code)+")</td><td>"+money(dueOf(p,payments))+"</td></tr>").join("");
+  $("reportBox").innerHTML='<div class="grid">'+
+    stat(active.length,"সক্রিয় সদস্য")+stat(pend.length,"অপেক্ষায়")+
+    stat(money(finance.total_income),"মোট আয়")+stat(money(finance.total_expense),"মোট ব্যয়")+
+    stat(money(finance.balance),"মোট টাকা")+stat(money(totalDue()),"মোট বকেয়া")+
+    stat(money(finance.this_month_income),"এই মাসে জমা")+stat(payments.length,"মোট পেমেন্ট")+"</div>"+
+    '<div class="card"><h3>পদবি অনুযায়ী সদস্য</h3><table>'+byPos+"</table></div>"+
+    '<div class="card"><h3>বকেয়া তালিকা</h3>'+(dueRows?"<table>"+dueRows+"</table>":'<p class="mut">কারো বকেয়া নেই। 🎉</p>')+"</div>";
+}
+
 /* ---------- Init ---------- */
 sb.auth.onAuthStateChange(async(event)=>{
   if(event==="PASSWORD_RECOVERY"){await loadMe(true);go("profile");
     const e=$("appOk");e.textContent="✅ লিংক কাজ করেছে — এখন নিচে নতুন পাসওয়ার্ড বসিয়ে সেভ করুন, তারপর ওই পাসওয়ার্ড দিয়ে লগইন করুন।";e.style.display="block";
     const np=$("newPass");if(np){np.scrollIntoView({behavior:"smooth",block:"center"});np.focus();}}
   else if(event==="SIGNED_IN")loadMe();});
+applyTheme(localStorage.getItem("jpf_theme")||"gold");
+$("passForm2").addEventListener("submit",async e=>{e.preventDefault();
+  const{error}=await sb.auth.updateUser({password:$("newPass2").value});
+  if(error)showErr("appErr",bnErr(error));else{$("newPass2").value="";showOk("appOk","পাসওয়ার্ড বদলেছে ✅");}});
 loadMe();
 </script>
 </body>
