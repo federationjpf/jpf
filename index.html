@@ -29,10 +29,17 @@ h3{color:var(--gold2);font-size:17px;margin:14px 0 8px}
 .mut{color:var(--mut)} .center{text-align:center}
 .err{background:var(--red);border:1px solid #ef4444;color:#fecaca;padding:11px;border-radius:12px;margin:10px 0;display:none}
 .ok{background:var(--green);border:1px solid #22c55e;color:#bbf7d0;padding:11px;border-radius:12px;margin:10px 0;display:none}
-.topbar{position:sticky;top:0;z-index:20;background:rgba(11,31,58,.96);border-bottom:1.5px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:11px}
-.topbar img{width:44px;height:44px;border-radius:50%;object-fit:cover}
-.topbar .t{font-weight:800;color:var(--gold2);line-height:1.2}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(11,31,58,.96);border-bottom:1.5px solid var(--line);padding:8px 12px 7px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:8px;row-gap:3px}
+.topleft{display:flex;gap:6px;align-items:center}
+.topbtn{background:transparent;border:1.5px solid var(--gold);color:var(--gold2);font-weight:800;font-size:13px;padding:7px 9px;border-radius:10px;white-space:nowrap;line-height:1.2}
+.topbtn:active{background:rgba(201,162,39,.25)}
+.topcenter{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;text-align:center}
+.topbar img{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none}
+.topbar .t{font-weight:800;color:var(--gold2);line-height:1.15;font-size:13.5px}
+.topright{display:flex;align-items:center;justify-content:flex-end;min-width:0}
 .topbar .s{font-size:12px;color:var(--mut)}
+.topid{grid-column:1/-1;text-align:center}
+@media(max-width:420px){.topbar{padding:7px 8px 6px;column-gap:6px}.topbtn{font-size:12px;padding:6px 7px}.topbar img{width:36px;height:36px}.topbar .t{font-size:12px}}
 .bottomnav{position:fixed;left:12px;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;max-width:736px;margin:0 auto;background:rgba(16,41,77,.97);border:1.5px solid var(--gold);border-radius:20px;display:flex;box-shadow:0 14px 36px rgba(0,0,0,.5);padding:6px}
 .bottomnav button{flex:1;background:none;border:none;color:var(--mut);font-size:13px;font-weight:700;padding:9px 2px;border-radius:14px;line-height:1.35}
 .bottomnav button .ic{display:block;font-size:20px}
@@ -152,9 +159,16 @@ canvas#idCanvas{width:100%;border-radius:16px;border:1.5px solid var(--line)}
 <!-- APP -->
 <div id="appView" style="display:none">
   <div class="topbar">
-    <img src="" data-logo="1" alt="JPF">
-    <div style="flex:1"><div class="t">ঝামক প্রবাসী ফেডারেশন</div><div class="s" id="topUser"></div></div>
-    <span id="topBadge"></span>
+    <div class="topleft">
+      <button class="topbtn" onclick="goBack()" aria-label="পিছনে যান">‹ back</button>
+      <button class="topbtn" onclick="openMenu()" aria-label="সব মেনু খুলুন">☰ Menu</button>
+    </div>
+    <div class="topcenter">
+      <img src="" data-logo="1" alt="JPF logo">
+      <div class="t">ঝামক প্রবাসী ফেডারেশন</div>
+    </div>
+    <div class="topright"><span id="topBadge"></span></div>
+    <div class="s topid" id="topUser"></div>
   </div>
   <div class="wrap">
     <div id="appErr" class="err"></div><div id="appOk" class="ok"></div>
@@ -167,7 +181,7 @@ canvas#idCanvas{width:100%;border-radius:16px;border:1.5px solid var(--line)}
       <div class="grid" id="homeStats"></div>
       <h3>ফেডারেশনের টাকার হিসাব</h3>
       <div class="grid" id="homeFinance"></div>
-      <h3>সব মেনু / All Menu</h3>
+      <h3 id="allMenuTitle">সব মেনু / All Menu</h3>
       <div class="menu3" id="homeMenu"></div>
       <div id="homeNotices"></div>
     </section>
@@ -352,7 +366,19 @@ function renderHome(){renderHomeMenu();
     stat(money(finance.total_income),"মোট আয়")+
     stat(money(finance.total_expense),"মোট ব্যয়");
 }
-function go(v){
+let currentView="home";
+let viewStack=["home"];
+function goBack(){
+  if(viewStack.length>1){viewStack.pop();go(viewStack[viewStack.length-1],true);}
+  else if(currentView!=="home"){go("home");}
+  else window.scrollTo(0,0);
+}
+function openMenu(){
+  go("home");
+  setTimeout(()=>{const el=$("allMenuTitle");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});},60);
+}
+function go(v,fromBack){
+  if(v!==currentView){if(!fromBack){viewStack.push(v);if(viewStack.length>50)viewStack.shift();}currentView=v;}
   document.querySelectorAll(".view").forEach(s=>s.classList.remove("on"));
   $("v-"+v).classList.add("on");
   document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("on",b.dataset.nav===v));
@@ -795,14 +821,85 @@ function renderAddMember(){
   if(!isAdmin()){$("addMemberBox").innerHTML='<div class="card">'+adminOnlyMsg()+'</div>';return;}
   const pend=allProfiles.filter(p=>p.status==="PENDING");
   const link=location.origin+location.pathname;
-  $("addMemberBox").innerHTML='<div class="card"><h3>নতুন সদস্য কীভাবে যোগ হবেন</h3>'+
-   '<p class="mut">নতুন সদস্য নিজের ফোন থেকে website খুলে <b>নতুন সদস্য / Sign Up</b> করে আবেদন করবেন। তারপর Admin এখান থেকে অনুমোদন দেবেন, পদবি বসাবেন (সংশোধন button)। ID অটোমেটিক JPF1001–JPF1111-এর মধ্যে হবে।</p>'+
+  $("addMemberBox").innerHTML='<div class="card"><h3>➕ ভিতর থেকে নতুন সদস্য তৈরি করুন (Admin)</h3>'+
+   '<p class="mut">এখান থেকে সরাসরি সদস্যের অ্যাকাউন্ট তৈরি হবে। সদস্য এই ইমেইল ও অস্থায়ী পাসওয়ার্ড দিয়ে লগইন করে পরে নিজের পাসওয়ার্ড বদলে নেবেন। ID অটোমেটিক JPF1001–JPF1111-এর মধ্যে হবে।</p>'+
+   '<form id="newMemberForm">'+
+   '<label>পুরো নাম *</label><input id="nmName" required autocomplete="off" placeholder="সদস্যের পুরো নাম">'+
+   '<label>ইমেইল *</label><input id="nmEmail" type="email" required autocomplete="off" placeholder="member@example.com">'+
+   '<label>অস্থায়ী পাসওয়ার্ড * (কমপক্ষে ৬ অক্ষর)</label><input id="nmPass" type="password" required minlength="6" autocomplete="new-password" placeholder="সদস্যকে জানিয়ে দেবেন">'+
+   '<label>মোবাইল</label><input id="nmMobile" autocomplete="off" placeholder="+8801...">'+
+   '<label>দেশ</label><input id="nmCountry" autocomplete="off" placeholder="Bangladesh">'+
+   '<label>শহর</label><input id="nmCity" autocomplete="off" placeholder="শহর">'+
+   '<label>পদবি</label><select id="nmPos">'+POSITIONS.map(x=>'<option '+(x==="সদস্য"?"selected":"")+">"+x+"</option>").join("")+"</select>"+
+   '<label>মাসিক চাঁদা (ঐচ্ছিক)</label><input id="nmFee" type="number" step="any" min="0" placeholder="0">'+
+   '<label>অবস্থা</label><select id="nmStatus"><option value="ACTIVE" selected>ACTIVE — সরাসরি চালু</option><option value="PENDING">PENDING — অনুমোদনের অপেক্ষায়</option></select>'+
+   '<div id="nmErr" class="err"></div><div id="nmOk" class="ok"></div>'+
+   '<button class="btn" id="nmBtn" style="width:100%">✅ সদস্য তৈরি করুন</button></form></div>'+
+   '<div class="card"><h3>নতুন সদস্য নিজে যোগ হলে</h3>'+
+   '<p class="mut">সদস্য নিজের ফোন থেকে website খুলে <b>নতুন সদস্য / Sign Up</b> করেও আবেদন করতে পারবেন। তারপর Admin এখান থেকে অনুমোদন দেবেন।</p>'+
    '<label>সদস্যদের দেওয়ার link</label><input id="signupLink" readonly value="'+esc(link)+'">'+
    '<button class="btn small" onclick="copySignupLink()">Link কপি করুন</button></div>'+
    '<div class="card"><h3>⏳ অনুমোদনের অপেক্ষায় ('+pend.length+')</h3>'+
    (pend.length?pend.map(p=>'<div class="row">'+avatarHtml(p)+'<div style="flex:1"><b>'+esc(p.full_name)+'</b><div class="mut" style="font-size:13px">'+esc(p.member_code)+" • "+esc(p.email||"")+" • "+esc(p.mobile||"")+" • "+esc(p.country||"")+" "+esc(p.city||"")+'</div></div>'+
      '<button class="btn small" onclick="activateMember(\''+p.id+'\')">অনুমোদন</button>'+
      '<button class="btn small ghost" onclick="editMember(\''+p.id+'\')">সংশোধন</button></div>').join(""):'<p class="mut">কেউ অপেক্ষায় নেই।</p>')+"</div>";
+  $("newMemberForm").addEventListener("submit",createMemberAdmin);
+}
+async function createMemberAdmin(e){
+  e.preventDefault();
+  if(!isAdmin()){showErr("nmErr","শুধু Admin নতুন সদস্য তৈরি করতে পারেন।");return;}
+  const name=$("nmName").value.trim(),email=$("nmEmail").value.trim().toLowerCase();
+  const pass=$("nmPass").value,mobile=$("nmMobile").value.trim(),country=$("nmCountry").value.trim(),city=$("nmCity").value.trim();
+  const pos=$("nmPos").value,feeRaw=$("nmFee").value.trim(),status=$("nmStatus").value;
+  showErr("nmErr","");showOk("nmOk","");
+  if(!name||!email){showErr("nmErr","নাম ও ইমেইল অবশ্যই দিতে হবে।");return;}
+  if(!pass||pass.length<6){showErr("nmErr","অস্থায়ী পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");return;}
+  if(!POSITIONS.includes(pos)){showErr("nmErr","পদবি ঠিক নেই।");return;}
+  if(allProfiles.some(p=>(p.email||"").toLowerCase()===email)){$("nmPass").value="";showErr("nmErr","এই ইমেইল দিয়ে আগেই সদস্য আছে। নতুন করে তৈরি করা হয়নি — সদস্য তালিকায় সংশোধন করুন।");return;}
+  const btn=$("nmBtn");btn.disabled=true;btn.textContent="তৈরি হচ্ছে...";
+  try{
+    /* দ্বিতীয় client: Admin-এর নিজের login/session অক্ষত থাকবে */
+    const sb2=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+    const{data,error}=await sb2.auth.signUp({email:email,password:pass,options:{data:{full_name:name,mobile:mobile,country:country,city:city}}});
+    $("nmPass").value="";
+    if(error){
+      if(/already registered|already exists|user already/i.test(error.message||""))showErr("nmErr","এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট আছে। নতুন করে তৈরি করা হয়নি — সদস্যকে ওই ইমেইল দিয়ে লগইন করতে বলুন, অথবা সদস্য তালিকায় সংশোধন করুন।");
+      else showErr("nmErr",bnErr(error));
+      return;
+    }
+    /* email confirmation চালু থাকলে Supabase পুরনো email-এ ফাঁকা identities দেয় */
+    if(data&&data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){
+      showErr("nmErr","এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট আছে। নতুন করে তৈরি করা হয়নি — সদস্যকে ওই ইমেইল দিয়ে লগইন করতে বলুন।");
+      return;
+    }
+    const uid=data&&data.user?data.user.id:null;
+    const upd={full_name:name,mobile:mobile,country:country,city:city,position:pos,role:"member",status:status};
+    if(feeRaw!=="")upd.monthly_fee=Number(feeRaw||0);
+    /* trigger profile তৈরি করতে একটু সময় লাগতে পারে — কয়েকবার খুঁজুন */
+    let prof=null;
+    for(let i=0;i<6&&!prof;i++){
+      if(i>0)await new Promise(r=>setTimeout(r,700));
+      let q=sb.from("profiles").select("*");
+      q=uid?q.eq("id",uid):q.eq("email",email);
+      const r=await q.maybeSingle();
+      if(r.data)prof=r.data;
+    }
+    if(!prof){
+      await loadAll();renderAddMember();
+      $("nmOk").textContent="অ্যাকাউন্ট তৈরি হয়েছে ✅ তবে profile এখনো পাওয়া যায়নি। সম্ভবত ইমেইল নিশ্চিতকরণ (email confirmation) চালু আছে — সদস্যকে ইমেইলের লিংকে ক্লিক করতে বলুন, তারপর নিচের অনুমোদনের তালিকা থেকে অনুমোদন ও পদবি বসান।";$("nmOk").style.display="block";
+      return;
+    }
+    const{data:updated,error:uerr}=await sb.from("profiles").update(upd).eq("id",prof.id).select("*").single();
+    if(uerr){showErr("nmErr","অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু তথ্য সেভে সমস্যা: "+bnErr(uerr)+" সদস্য তালিকা থেকে সংশোধন করে বসান।");await loadAll();return;}
+    const code=(updated&&updated.member_code)||prof.member_code||"";
+    await loadAll();renderAddMember();
+    $("nmOk").textContent="নতুন সদস্য তৈরি হয়েছে ✅ "+name+(code?" • ID: "+code:"")+" • "+pos+" • "+status+"। সদস্যকে ইমেইল ও অস্থায়ী পাসওয়ার্ড জানিয়ে দিন, লগইন করে পাসওয়ার্ড বদলে নিতে বলুন।";$("nmOk").style.display="block";
+  }catch(err){
+    $("nmPass").value="";
+    showErr("nmErr",bnErr(err));
+  }finally{
+    const b=$("nmBtn");if(b){b.disabled=false;b.textContent="✅ সদস্য তৈরি করুন";}
+  }
 }
 async function copySignupLink(){try{await navigator.clipboard.writeText($("signupLink").value);showOk("appOk","Link কপি হয়েছে ✅");}catch(e){$("signupLink").select();document.execCommand("copy");showOk("appOk","Link কপি হয়েছে ✅");}}
 
