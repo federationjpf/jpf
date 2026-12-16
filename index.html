@@ -614,11 +614,17 @@ async function delSimple(table,id,reload){if(!confirm("মুছে ফেলব
   if(error)showErr("appErr",bnErr(error));else reload();}
 
 /* ---------- Bank ---------- */
+function copyBankInfo(){
+  const t="A/C Name : ABDUL AMIN\nA/C Number : 1080016750001\nBank Name : Brac Bank PLC\nDistrict: Dhaka South\nBranch: Agent banking\nRouting No: 060270609\nSwift code: BRAKBDDH\nBRAC bank PLC\n\nbKash = 01700525550";
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>showOk("appOk","ব্যাংক তথ্য কপি হয়েছে ✅"));
+  else prompt("কপি করুন:",t);
+}
 async function loadBank(){
   const{data}=await sb.from("bank_info").select("*").eq("id",1).single();const b=data||{};
-  const rows=[["ব্যাংকের নাম",b.bank_name],["অ্যাকাউন্টের নাম",b.account_name],["অ্যাকাউন্ট নম্বর",b.account_number],["IBAN",b.iban],["শাখা",b.branch]];
-  $("bankBox").innerHTML=rows.some(r=>r[1])?"<table>"+rows.map(r=>"<tr><td class='mut'>"+r[0]+"</td><td><b>"+esc(r[1]||"—")+"</b></td></tr>").join("")+"</table>"
-    :'<p class="mut">ব্যাংক তথ্য এখনো দেওয়া হয়নি।</p>';
+  const rows=[["A/C Name","ABDUL AMIN"],["A/C Number","1080016750001"],["Bank Name","Brac Bank PLC"],["District","Dhaka South"],["Branch","Agent banking"],["Routing No","060270609"],["Swift code","BRAKBDDH"],["bKash","01700525550"]];
+  $("bankBox").innerHTML='<p class="mut">অ্যাপসের মাধ্যমে বিদেশ থেকে বা দেশ থেকে টাকা পাঠালে এভাবে তথ্য দিবেন:</p><table>'
+    +rows.map(r=>"<tr><td class='mut'>"+r[0]+"</td><td><b>"+r[1]+"</b></td></tr>").join("")+"</table>"
+    +'<button class="btn ghost" style="width:100%;margin-top:12px" onclick="copyBankInfo()">📋 সব তথ্য কপি করুন</button>';
   if(isAdmin()){
     $("bankAdmin").innerHTML='<div class="card"><h3>ব্যাংক তথ্য সংশোধন (Admin)</h3><form id="bankForm">'+
       "<label>ব্যাংকের নাম</label><input id='bkName' value='"+esc(b.bank_name||"")+"'>"+
