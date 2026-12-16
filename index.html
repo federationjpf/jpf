@@ -454,6 +454,8 @@ function editMember(id){
   '<label>অবস্থা</label><select id="eStatus"><option '+(p.status==="ACTIVE"?"selected":"")+'>ACTIVE</option><option '+(p.status==="PENDING"?"selected":"")+">PENDING</option></select>"+
   '<label>ছবির লিংক</label><input id="ePhoto" value="'+esc(p.photo_url||"")+'">'+
   '<button class="btn" style="width:100%">সেভ করুন</button></form>'+
+  '<button class="btn ghost" style="width:100%;margin-top:12px" onclick="sendResetLink(\''+p.id+'\')">🔑 পাসওয়ার্ড রিসেট লিংক পাঠান</button>'+
+  '<p class="mut" style="font-size:12px;margin-top:6px">সদস্য পাসওয়ার্ড ভুলে গেলে এই button চাপুন — সদস্যের ইমেইলে নতুন পাসওয়ার্ড বসানোর লিংক যাবে।</p>'+
   '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost" style="flex:1" onclick="closeModal()">বন্ধ করুন</button>'+
   (p.id!==me.id?'<button class="btn danger" style="flex:1" onclick="deleteMember(\''+p.id+'\')">সদস্য মুছুন</button>':"")+"</div>");
   $("editForm").addEventListener("submit",async e=>{e.preventDefault();
@@ -462,6 +464,14 @@ function editMember(id){
       monthly_fee:Number($("eFee").value||0),status:$("eStatus").value,photo_url:$("ePhoto").value.trim()||null};
     const{error}=await sb.from("profiles").update(upd).eq("id",id);
     if(error)showErr("appErr",bnErr(error));else{closeModal();showOk("appOk","সংশোধন সেভ হয়েছে ✅");await loadAll();}});
+}
+
+async function sendResetLink(id){
+  const p=allProfiles.find(x=>x.id===id);if(!p||!p.email){showErr("appErr","এই সদস্যের ইমেইল পাওয়া যায়নি।");return;}
+  if(!confirm(p.full_name+" ("+p.member_code+")-এর ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠাবেন?"))return;
+  const{error}=await sb.auth.resetPasswordForEmail(p.email,{redirectTo:location.origin+location.pathname});
+  if(error)showErr("appErr",bnErr(error));
+  else{closeModal();showOk("appOk","✅ রিসেট লিংক পাঠানো হয়েছে "+p.full_name+"-এর ইমেইলে। সদস্যকে ইমেইল খুলে লিংকে চাপ দিয়ে নতুন পাসওয়ার্ড বসাতে বলুন।");}
 }
 
 /* ---------- Finance ---------- */
